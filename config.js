@@ -1,15 +1,14 @@
 /* Konfigurasi deployment SIKOS — dibaca oleh index.html
  *
- * Isi URL_WEB_APP dengan URL /exec hasil deploy Web App Apps Script
- * (Deploy > Manage deployments > URL /exec, dengan:
- *  Execute as: Me, Who has access: Anyone).
- *
- * Bila halaman dibuka langsung dari URL /exec Apps Script, URL terdeteksi
- * otomatis sehingga config.js boleh dikosongkan.
+ * URL Web App Apps Script hasil deploy (Execute as: Me, Who has access: Anyone).
+ * Bila halaman dibuka langsung dari /exec Apps Script, URL terdeteksi otomatis.
  */
 (function () {
-  var URL_WEB_APP = ''; // contoh: 'https://script.google.com/macros/s/AKfycbzwgnNM_hEyHwXtdADiSMFo22rmgDNznTkOMS_QvCtOCcxKfS4fkHE3rbo83JILLYcm/exec'
+  var URL_WEB_APP = 'https://script.google.com/macros/s/AKfycbzwgnNM_hEyHwXtdADiSMFo22rmgDNznTkOMS_QvCtOCcxKfS4fkHE3rbo83JILLYcm/exec';
 
+  if (!URL_WEB_APP && /script\.google\.com\/macros\/s\//.test(window.location.href)) {
+    URL_WEB_APP = window.location.href.split('?')[0].split('#')[0];
+  }
   if (URL_WEB_APP && !window.BACKEND_URL) {
     window.BACKEND_URL = URL_WEB_APP;
   }
