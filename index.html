@@ -358,9 +358,9 @@
     <div class="modal-header bg-dark text-white"><h5 class="modal-title fw-bold"><i class="fas fa-user-shield me-2"></i>Login Admin / Superadmin</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
     <form onsubmit="submitLoginAdmin(event)">
       <div class="modal-body p-4">
-        <div class="mb-3"><label class="form-label small fw-bold">Username</label><input type="text" class="form-control" id="admin_login_user" placeholder="HFD" required></div>
+        <div class="mb-3"><label class="form-label small fw-bold">Username</label><input type="text" class="form-control" id="admin_login_user" placeholder="Username admin" required></div>
         <div class="mb-2"><label class="form-label small fw-bold">Password</label><input type="password" class="form-control" id="admin_login_pass" required></div>
-        <div class="form-text">Superadmin default: <b>HFD</b> (password dibuat otomatis saat <code>initializedDatabase()</code> dan tersimpan di Script Properties <code>SUPERADMIN_PASSWORD</code>).</div>
+        <div class="form-text">Gunakan akun Superadmin/Admin yang dibuat saat inisialisasi. Password tersimpan aman di Script Properties.</div>
       </div>
       <div class="modal-footer border-0 pt-0"><button type="submit" class="btn btn-dark fw-bold px-4">Masuk</button></div>
     </form>
@@ -611,23 +611,57 @@ function setLoading(btn, aktif, teks) {
   if (aktif) { btn.dataset.teksAsli = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>' + (teks || 'Memproses...'); }
   else { btn.disabled = false; if (btn.dataset.teksAsli) btn.innerHTML = btn.dataset.teksAsli; }
 }
-async function panggilApiGas(action, data) {
-  try {
-    const body = { action: action, args: data || {}, token: tokenAdmin || '' };
-    const res = await fetch(SIKOS_API_URL, {
-      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(body), redirect: 'follow'
-    });
-    const txt = await res.text();
-    let json;
-    try { json = JSON.parse(txt); } catch (e) { throw new Error('Respons server tidak valid. Pastikan Web App sudah di-deploy ulang.'); }
-    if (json && json.success === false && /Sesi admin berakhir/.test(String(json.message || ''))) {
-      kunciAksesPemilik();
+function urlApiSikos_() {
+  const balik = String(window.location.href || '').split('?')[0].split('#')[0];
+  if (/^https:\/\/script\.google\.com\/macros\/s\//i.test(balik)) return balik;
+  const kandidat = String(typeof SIKOS_API_URL === 'string' ? SIKOS_API_URL : '');
+  if (!/<\?|undefined/.test(kandidat) && /^https:\/\/script\.google\.com\//i.test(kandidat)) return kandidat;
+  return balik;
+}
+function panggilViaGas_(body) {
+  return new Promise(function (resolve, reject) {
+    if (typeof google === 'undefined' || !google.script || !google.script.run || typeof google.script.run.jalankanApiAman !== 'function') {
+      return reject(new Error('google.script.run tidak tersedia'));
     }
-    return json;
-  } catch (err) {
-    return { success: false, message: err.message || 'Gagal menghubungi server SIKOS.' };
+    google.script.run
+      .withSuccessHandler(function (hasil) { resolve(hasil); })
+      .withFailureHandler(function (err) { reject(new Error((err && err.message) || 'Gagal memanggil server Apps Script.')); })
+      .jalankanApiAman(body);
+  });
+}
+async function panggilApiGas(action, data) {
+  const body = { action: action, args: data || {}, token: tokenAdmin || '' };
+  let json = null;
+  // 1) Jalur utama: RPC langsung ke Apps Script (paling andal di dalam Web App)
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    try { json = await panggilViaGas_(body); }
+    catch (e) { console.warn('[SIKOS API] google.script.run gagal, mencoba fetch:', e); }
   }
+  // 2) Cadangan: POST ke Web App URL (untuk halaman di luar Apps Script)
+  if (!json || typeof json !== 'object') {
+    const url = urlApiSikos_();
+    try {
+      const res = await fetch(url, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body), redirect: 'follow'
+      });
+      const txt = await res.text();
+      try { json = JSON.parse(txt); }
+      catch (e) {
+        console.error('[SIKOS API] ' + action + ' HTTP ' + res.status + ' URL: ' + res.url + '\n' + txt);
+        const cuplikan = String(txt || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+        throw new Error('Server bukan JSON (HTTP ' + res.status + ')' + (cuplikan ? ': ' + cuplikan : '') +
+          '. Pastikan Web App di-deploy dengan "Execute as: Me" dan "Who has access: Anyone".');
+      }
+    } catch (err) {
+      console.error('[SIKOS API] Gagal memanggil ' + action + ' -> ' + url, err);
+      return { success: false, message: err.message || 'Gagal menghubungi server SIKOS.' };
+    }
+  }
+  if (json && json.success === false && /Sesi admin berakhir/.test(String(json.message || ''))) {
+    kunciAksesPemilik();
+  }
+  return json;
 }
 function bacaFileBase64(file) {
   return new Promise((resolve, reject) => {
@@ -1240,21 +1274,33 @@ async function submitKeluhanAnakKos(ev) {
 // ====================================================================
 // ETALASE UMKM (PUBLIK UNTUK ANAK KOS)
 // ====================================================================
+let globalEtalaseInfo = {};
 async function muatEtalaseUMKM() {
   const res = await panggilApiGas('getKatalogPublikUMKM');
   if (!res.success) {
-    document.getElementById('gridEtalaseUMKM').innerHTML = '<div class="col-12"><div class="alert alert-warning">' + esc_(res.message) + '</div></div>';
+    const pesan = esc_(res.message) + (res.detail ? '<div class="small mt-1 text-muted">Detail: ' + esc_(res.detail) + '</div>' : '');
+    const htmlErr = '<div class="col-12"><div class="alert alert-warning mb-0">' + pesan + '</div></div>';
+    document.getElementById('gridEtalaseUMKM').innerHTML = htmlErr;
+    const rekom = document.getElementById('gridRekomendasiUMKM');
+    if (rekom) rekom.innerHTML = htmlErr;
     return;
   }
   globalEtalase = res.data || [];
+  globalEtalaseInfo = res.info || {};
   renderEtalaseUMKM();
   renderRekomendasiUMKM();
+}
+function infoEtalaseKosong_() {
+  const i = globalEtalaseInfo || {};
+  let t = 'Belum ada produk UMKM di etalase.';
+  if (i.database) t += ' Database pusat: <b>' + esc_(i.database) + '</b>' + (i.pesan ? ' — ' + esc_(i.pesan) : '');
+  return t;
 }
 function renderRekomendasiUMKM() {
   const box = document.getElementById('gridRekomendasiUMKM');
   if (!box) return;
   if (!globalEtalase.length) {
-    box.innerHTML = '<div class="col-12 text-center py-3 text-muted small">Belum ada produk UMKM di etalase.</div>';
+    box.innerHTML = '<div class="col-12 text-center py-3 text-muted small">' + infoEtalaseKosong_() + '</div>';
     return;
   }
   box.innerHTML = globalEtalase.slice(0, 4).map(p => kartuProdukEtalase_(p)).join('');
@@ -1294,7 +1340,7 @@ function renderEtalaseUMKM() {
   });
   document.getElementById('gridEtalaseUMKM').innerHTML = tampil.length
     ? tampil.map(p => kartuProdukEtalase_(p)).join('')
-    : '<div class="col-12"><div class="alert alert-info">Produk tidak ditemukan.</div></div>';
+    : '<div class="col-12"><div class="alert alert-info mb-0">' + (globalEtalase.length ? 'Produk tidak ditemukan.' : infoEtalaseKosong_()) + '</div></div>';
 }
 function tambahKeranjang(id) {
   keranjangBelanja[id] = (Number(keranjangBelanja[id]) || 0) + 1;
