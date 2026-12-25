@@ -162,6 +162,7 @@
         <li class="nav-item"><button class="nav-link py-2" id="tab-admin-kontak" data-bs-toggle="pill" data-bs-target="#admin-kontak" type="button" onclick="muatKontakAdmin()"><i class="fas fa-phone-volume me-2"></i>Kontak Darurat</button></li>
         <li class="nav-item"><button class="nav-link py-2" id="tab-admin-seting" data-bs-toggle="pill" data-bs-target="#admin-seting" type="button" onclick="muatFormPengaturan()"><i class="fas fa-cog me-2"></i>Pengaturan Kos</button></li>
         <li class="nav-item"><button class="nav-link py-2" id="tab-admin-wa" data-bs-toggle="pill" data-bs-target="#admin-wa" type="button" onclick="muatStatusWa()"><i class="fab fa-whatsapp me-2"></i>WA Gateway</button></li>
+        <li class="nav-item d-none" id="item-admin-superadmin"><button class="nav-link py-2 bg-dark text-white" id="tab-admin-superadmin" data-bs-toggle="pill" data-bs-target="#admin-superadmin" type="button" onclick="muatPanelSuperadmin()"><i class="fas fa-user-shield me-2"></i>Menu Superadmin</button></li>
       </ul>
     </div>
   </div>
@@ -330,6 +331,84 @@
         <small class="text-muted d-block">Status gateway &amp; QR diperbarui otomatis saat tab ini aktif. Scan QR dengan WhatsApp di HP untuk menyambungkan device aplikasi ini.</small>
       </div></div>
     </div>
+
+    <!-- ==================== MENU SUPERADMIN (HANYA HFD) ==================== -->
+    <div class="tab-pane fade" id="admin-superadmin">
+      <div class="card shadow-sm border-0 rounded-3"><div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <h5 class="fw-bold text-dark m-0"><i class="fas fa-user-shield text-dark me-2"></i>Panel Superadmin</h5>
+          <small class="text-muted">Log aplikasi · Role &amp; akses pengguna · Sewa aplikasi</small>
+        </div>
+        <ul class="nav nav-pills mb-4" role="tablist" id="tabsSuperadmin">
+          <li class="nav-item"><button class="nav-link active py-2" id="tab-sa-log" data-bs-toggle="pill" data-bs-target="#sa-log" type="button" onclick="muatLogAplikasi()"><i class="fas fa-clipboard-list me-2"></i>Log / Catatan Aplikasi</button></li>
+          <li class="nav-item"><button class="nav-link py-2" id="tab-sa-akses" data-bs-toggle="pill" data-bs-target="#sa-akses" type="button" onclick="muatUserAkses()"><i class="fas fa-user-cog me-2"></i>Role &amp; Akses Pengguna</button></li>
+          <li class="nav-item"><button class="nav-link py-2" id="tab-sa-sewa" data-bs-toggle="pill" data-bs-target="#sa-sewa" type="button" onclick="muatSewaAplikasi()"><i class="fas fa-file-contract me-2"></i>Sewa Aplikasi</button></li>
+        </ul>
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="sa-log">
+            <div class="card border-0 bg-light mb-3"><div class="card-body p-3">
+              <form onsubmit="submitCatatanAplikasi(event)">
+                <label class="form-label small fw-bold">Tambah Catatan Manual ke Log</label>
+                <div class="d-flex gap-2 flex-wrap">
+                  <input type="text" class="form-control flex-grow-1" id="sa_catatan" placeholder="Contoh: Maintenance sistem, update tarif, dll." required>
+                  <button type="submit" class="btn btn-dark btn-sm fw-bold px-3" id="btnSimpanCatatanSa"><i class="fas fa-plus me-1"></i> Simpan Catatan</button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm fw-bold" onclick="muatLogAplikasi()"><i class="fas fa-sync-alt me-1"></i> Muat Ulang</button>
+                </div>
+              </form>
+            </div></div>
+            <div class="table-responsive"><table class="table table-sm table-hover align-middle border mb-0">
+              <thead class="table-dark"><tr><th style="width:150px">Waktu</th><th style="width:110px">User</th><th style="width:180px">Aktivitas</th><th>Keterangan</th></tr></thead>
+              <tbody id="tbodyLogAplikasi"><tr><td colspan="4" class="text-center text-muted py-4">Memuat log...</td></tr></tbody>
+            </table></div>
+          </div>
+
+          <div class="tab-pane fade" id="sa-akses">
+            <div class="card border-0 bg-light mb-3"><div class="card-body p-3">
+              <h6 class="fw-bold mb-3" id="judulFormUserSa"><i class="fas fa-user-plus me-1"></i> Tambah Pengguna Aplikasi</h6>
+              <form onsubmit="submitUserAkses(event)">
+                <input type="hidden" id="sa_user_id">
+                <div class="row g-2">
+                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">Username</label><input type="text" class="form-control form-control-sm" id="sa_user_username" placeholder="3–30 karakter" required></div>
+                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">Nama</label><input type="text" class="form-control form-control-sm" id="sa_user_nama" placeholder="Nama lengkap"></div>
+                  <div class="col-md-2"><label class="form-label small fw-bold mb-1">Hak Akses</label><select class="form-select form-select-sm" id="sa_user_role"><option value="Owner">Owner</option><option value="Admin">Admin</option></select></div>
+                  <div class="col-md-2"><label class="form-label small fw-bold mb-1">Status</label><select class="form-select form-select-sm" id="sa_user_status"><option value="Aktif">Aktif</option><option value="Nonaktif">Nonaktif</option></select></div>
+                  <div class="col-md-2"><label class="form-label small fw-bold mb-1">No. WA</label><input type="tel" class="form-control form-control-sm" id="sa_user_wa" placeholder="08xxx"></div>
+                  <div class="col-md-5"><label class="form-label small fw-bold mb-1">Password <span class="text-muted fw-normal">(wajib saat tambah, kosongkan jika tidak ubah)</span></label><input type="password" class="form-control form-control-sm" id="sa_user_pass" autocomplete="new-password"></div>
+                  <div class="col-md-5"><label class="form-label small fw-bold mb-1">Akses Menu</label><input type="text" class="form-control form-control-sm" id="sa_user_akses" value="semua"></div>
+                  <div class="col-md-2 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-dark btn-sm fw-bold flex-grow-1" id="btnSimpanUserSa"><i class="fas fa-save me-1"></i> Simpan</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm fw-bold" onclick="resetFormUserAkses()">Batal</button>
+                  </div>
+                </div>
+              </form>
+            </div></div>
+            <div class="table-responsive"><table class="table table-sm table-hover align-middle border mb-0">
+              <thead class="table-dark"><tr><th>Username</th><th>Nama</th><th>Hak Akses</th><th>Status</th><th>Akses Menu</th><th>Diperbarui</th><th style="width:130px">Aksi</th></tr></thead>
+              <tbody id="tbodyUserAkses"><tr><td colspan="7" class="text-center text-muted py-4">Memuat pengguna...</td></tr></tbody>
+            </table></div>
+          </div>
+
+          <div class="tab-pane fade" id="sa-sewa">
+            <div class="alert alert-info small py-2" id="statusSewaSa">Memuat status sewa...</div>
+            <div class="card border-0 bg-light"><div class="card-body p-3">
+              <form onsubmit="submitSewaAplikasi(event)">
+                <div class="row g-2">
+                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">Status Sewa</label><select class="form-select form-select-sm" id="sewa_status"><option value="Aktif">Aktif</option><option value="Trial">Trial</option><option value="Nonaktif">Nonaktif</option><option value="Selesai">Selesai</option></select></div>
+                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">Paket</label><input type="text" class="form-control form-control-sm" id="sewa_paket" placeholder="Bulanan / Tahunan"></div>
+                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">Nominal Sewa (Rp)</label><input type="text" class="form-control form-control-sm" id="sewa_nominal" placeholder="0"></div>
+                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">No. WA Penyewa</label><input type="tel" class="form-control form-control-sm" id="sewa_wa" placeholder="08xxx"></div>
+                  <div class="col-md-4"><label class="form-label small fw-bold mb-1">Nama Penyewa / Pemegang Lisensi</label><input type="text" class="form-control form-control-sm" id="sewa_nama" placeholder="Nama penyewa"></div>
+                  <div class="col-md-4"><label class="form-label small fw-bold mb-1">Tanggal Mulai</label><input type="date" class="form-control form-control-sm" id="sewa_tgl_mulai"></div>
+                  <div class="col-md-4"><label class="form-label small fw-bold mb-1">Tanggal Berakhir</label><input type="date" class="form-control form-control-sm" id="sewa_tgl_akhir"></div>
+                  <div class="col-12"><label class="form-label small fw-bold mb-1">Catatan Sewa</label><textarea class="form-control form-control-sm" id="sewa_catatan" rows="2" placeholder="Catatan pembayaran, perpanjangan, dll."></textarea></div>
+                  <div class="col-12"><button type="submit" class="btn btn-dark btn-sm fw-bold px-4" id="btnSimpanSewaSa"><i class="fas fa-save me-1"></i> Simpan Pengaturan Sewa</button></div>
+                </div>
+              </form>
+            </div></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
   </div>
 </div>
 
@@ -469,30 +548,17 @@
 <!-- ==================================================================== -->
 <!-- MODAL: AKSES & PORTAL ANAK KOS                                       -->
 <!-- ==================================================================== -->
-<div class="modal fade" id="modalPinAdmin" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered"><div class="modal-content rounded-4 border-0 shadow">
-    <div class="modal-header bg-success text-white"><h5 class="modal-title fw-bold"><i class="fas fa-lock me-2"></i>Akses Pemilik Kos</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
-    <form onsubmit="submitPinAdmin(event)">
-      <div class="modal-body p-4">
-        <p class="text-muted small mb-3">Masukkan PIN pemilik untuk membuka dashboard pengelolaan kos.</p>
-        <input type="password" maxlength="8" inputmode="numeric" class="form-control form-control-lg text-center fw-bold" id="admin_pin_input" placeholder="••••••" required autofocus>
-        <div class="text-center mt-3"><button type="button" class="btn btn-link btn-sm" data-bs-dismiss="modal" onclick="bukaModalLoginAdmin()">Login dengan Username & Password (Superadmin)</button></div>
-      </div>
-      <div class="modal-footer border-0 pt-0"><button type="submit" class="btn btn-success fw-bold px-4" id="btnPinAdmin">Buka Dashboard</button></div>
-    </form>
-  </div></div>
-</div>
-
 <div class="modal fade" id="modalLoginAdmin" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered"><div class="modal-content rounded-4 border-0 shadow">
-    <div class="modal-header bg-dark text-white"><h5 class="modal-title fw-bold"><i class="fas fa-user-shield me-2"></i>Login Admin / Superadmin</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+    <div class="modal-header bg-success text-white"><h5 class="modal-title fw-bold"><i class="fas fa-lock me-2"></i>Login Pemilik Kos</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
     <form onsubmit="submitLoginAdmin(event)">
       <div class="modal-body p-4">
-        <div class="mb-3"><label class="form-label small fw-bold">Username</label><input type="text" class="form-control" id="admin_login_user" placeholder="Username admin" required></div>
-        <div class="mb-2"><label class="form-label small fw-bold">Password</label><input type="password" class="form-control" id="admin_login_pass" required></div>
-        <div class="form-text">Gunakan akun Superadmin/Admin yang dibuat saat inisialisasi. Password tersimpan aman di Script Properties.</div>
+        <p class="text-muted small mb-3">Masukkan username dan password pemilik kos untuk membuka dashboard pengelolaan.</p>
+        <div class="mb-3"><label class="form-label small fw-bold">Username</label><input type="text" class="form-control" id="admin_login_user" placeholder="Username pemilik kos" autocomplete="username" required autofocus></div>
+        <div class="mb-2"><label class="form-label small fw-bold">Password</label><input type="password" class="form-control" id="admin_login_pass" placeholder="Password" autocomplete="current-password" required></div>
+        <div class="form-text">Default awal: username <b>sikos</b>, password <b>123456</b> (dapat diubah di Pengaturan Kos → Akun Pemilik).</div>
       </div>
-      <div class="modal-footer border-0 pt-0"><button type="submit" class="btn btn-dark fw-bold px-4">Masuk</button></div>
+      <div class="modal-footer border-0 pt-0"><button type="submit" class="btn btn-success fw-bold px-4" id="btnLoginAdmin">Buka Dashboard</button></div>
     </form>
   </div></div>
 </div>
@@ -728,7 +794,8 @@ window.BACKEND_URL = window.BACKEND_URL ||
 const SIKOS_GET_ACTIONS = new Set([
   'getDaftarKamar', 'getDaftarPenghuni', 'getDaftarTagihan', 'getPengaturanKos',
   'getKatalogPublikUMKM', 'getDashboardAdmin', 'getDaftarKeluhanSemua',
-  'getProdukUMKM', 'getLaporanUMKM', 'getWaServerSaya', 'getGowaQrCode', 'diagnosaWaGateway'
+  'getProdukUMKM', 'getLaporanUMKM', 'getWaServerSaya', 'getGowaQrCode', 'diagnosaWaGateway',
+  'getSesiAdmin', 'getLogAplikasi', 'getDaftarUserAkses', 'getPengaturanSewa'
 ]);
 function urlBackendSikos_() {
   const daftar = [window.BACKEND_URL, window.SIKOS_API_URL, window.SCRIPT_URL,
@@ -742,6 +809,7 @@ function urlBackendSikos_() {
   return '';
 }
 let tokenAdmin = sessionStorage.getItem('sikos_admin_auth') || '';
+let adminRole = sessionStorage.getItem('sikos_admin_role') || '';
 let globalKamar = [], globalPenghuni = [], globalTagihan = [], globalKeluhan = [];
 let globalSeting = {}, globalEtalase = [], keranjangBelanja = {};
 let infoPenghuniAktif = null;
@@ -858,6 +926,7 @@ function simpanHalaman_(view, tab) {
     if (tab) {
       if (view === 'admin') d.adminTab = tab;
       if (view === 'lapak') d.lapakTab = tab;
+      if (view === 'super') d.superTab = tab;
     }
     localStorage.setItem(HALAMAN_KEY_, JSON.stringify(d));
   } catch (e) {}
@@ -871,11 +940,21 @@ function aktifkanTab_(target) {
 }
 document.addEventListener('shown.bs.tab', function (ev) {
   const target = ev.target && ev.target.getAttribute('data-bs-target');
-  const view = (ev.target && ev.target.closest('#tabsAdmin')) ? 'admin' : 'lapak';
-  if (target) simpanHalaman_(view, target);
+  if (!target) return;
+  if (ev.target.closest('#tabsSuperadmin')) {
+    simpanHalaman_('super', target);
+  } else if (ev.target.closest('#tabsAdmin')) {
+    simpanHalaman_('admin', target);
+  } else if (ev.target.closest('#panel-lapak')) {
+    simpanHalaman_('lapak', target);
+  }
   if (target === '#admin-wa') mulaiAutoRefreshWa();
   else hentikanAutoRefreshWa();
 });
+function sinkronkanMenuSuperadmin_() {
+  const item = document.getElementById('item-admin-superadmin');
+  if (item) item.classList.toggle('d-none', adminRole !== 'Superadmin');
+}
 function bukaTampilanPenghuni() {
   document.getElementById('section-penghuni').classList.remove('d-none');
   document.getElementById('section-etalase').classList.add('d-none');
@@ -901,51 +980,45 @@ function bukaDashboardAdmin() {
   document.getElementById('nav-sub-title').textContent = '| Dashboard Pemilik Kos';
   document.getElementById('btnSwitchToAdmin').classList.add('d-none');
   document.getElementById('btnSwitchToPenghuni').classList.remove('d-none');
+  sinkronkanMenuSuperadmin_();
   simpanHalaman_('admin');
   muatDataAdmin();
 }
 function mintaAksesPemilik() {
   if (tokenAdmin) { bukaDashboardAdmin(); return; }
-  modal_('modalPinAdmin').show();
+  modal_('modalLoginAdmin').show();
 }
 function kunciAksesPemilik() {
   tokenAdmin = '';
+  adminRole = '';
   hentikanAutoRefreshWa();
   sessionStorage.removeItem('sikos_admin_auth');
+  sessionStorage.removeItem('sikos_admin_role');
+  sinkronkanMenuSuperadmin_();
   bukaTampilanPenghuni();
   document.getElementById('nav-sub-title').textContent = '| Layanan Anak Kos';
 }
 
 // ====================================================================
-// AUTENTIKASI ADMIN / SUPERADMIN
+// AUTENTIKASI PEMILIK KOS (USERNAME & PASSWORD)
 // ====================================================================
-function bukaModalLoginAdmin() { modal_('modalPinAdmin').hide(); setTimeout(() => modal_('modalLoginAdmin').show(), 250); }
-async function submitPinAdmin(ev) {
-  ev.preventDefault();
-  const btn = document.getElementById('btnPinAdmin');
-  setLoading(btn, true, 'Memeriksa...');
-  const res = await panggilApiGas('verifikasiPinAdmin', { pin: document.getElementById('admin_pin_input').value.trim() });
-  setLoading(btn, false);
-  if (!res.success) return tampilError(res.message);
-  tokenAdmin = res.token;
-  sessionStorage.setItem('sikos_admin_auth', tokenAdmin);
-  modal_('modalPinAdmin').hide();
-  document.getElementById('admin_pin_input').value = '';
-  tampilSukses('Akses pemilik kos berhasil dibuka.');
-  bukaDashboardAdmin();
-}
 async function submitLoginAdmin(ev) {
   ev.preventDefault();
+  const btn = document.getElementById('btnLoginAdmin');
+  setLoading(btn, true, 'Memeriksa...');
   const res = await panggilApiGas('loginAdmin', {
     username: document.getElementById('admin_login_user').value.trim(),
     password: document.getElementById('admin_login_pass').value.trim()
   });
+  setLoading(btn, false);
   if (!res.success) return tampilError(res.message);
   tokenAdmin = res.token;
+  adminRole = (res.data && res.data.role) || 'Owner';
   sessionStorage.setItem('sikos_admin_auth', tokenAdmin);
+  sessionStorage.setItem('sikos_admin_role', adminRole);
   modal_('modalLoginAdmin').hide();
   document.getElementById('admin_login_pass').value = '';
-  tampilSukses('Selamat datang, ' + (res.data && res.data.nama ? res.data.nama : 'Admin') + '!');
+  tampilSukses('Selamat datang, ' + (res.data && res.data.nama ? res.data.nama : 'Pemilik Kos') + '!');
   bukaDashboardAdmin();
 }
 
@@ -1358,6 +1431,192 @@ async function tesKirimWa() {
 }
 // Kredensial gateway dikelola sepenuhnya di Script Properties Apps Script,
 // tidak pernah ditampilkan atau dikirim balik ke halaman ini.
+
+
+// ====================================================================
+// MENU SUPERADMIN: LOG APLIKASI, ROLE/AKSES PENGGUNA, SEWA APLIKASI
+// ====================================================================
+let superUsers_ = [];
+
+function cekAksesSuperadminUi_() {
+  if (adminRole !== 'Superadmin') {
+    tampilError('Akses ditolak: menu ini hanya untuk Superadmin.');
+    return false;
+  }
+  return true;
+}
+function muatPanelSuperadmin() {
+  if (!cekAksesSuperadminUi_()) return;
+  muatLogAplikasi();
+}
+
+// --- 1. LOG / CATATAN APLIKASI ---
+async function muatLogAplikasi() {
+  if (!cekAksesSuperadminUi_()) return;
+  const tbody = document.getElementById('tbodyLogAplikasi');
+  if (tbody) tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">Memuat log...</td></tr>';
+  const res = await panggilApiGas('getLogAplikasi');
+  if (!res.success) {
+    if (tbody) tbody.innerHTML = '<tr><td colspan="4" class="text-center text-danger py-4">' + esc_(res.message) + '</td></tr>';
+    return;
+  }
+  const list = res.data || [];
+  if (!tbody) return;
+  tbody.innerHTML = list.length ? list.map(r =>
+    '<tr><td class="small text-nowrap">' + esc_(r.waktu) + '</td>' +
+    '<td class="small fw-bold">' + esc_(r.user) + '</td>' +
+    '<td class="small">' + esc_(r.aktivitas) + '</td>' +
+    '<td class="small text-muted">' + esc_(r.keterangan) + '</td></tr>'
+  ).join('') : '<tr><td colspan="4" class="text-center text-muted py-4">Belum ada catatan aplikasi.</td></tr>';
+}
+async function submitCatatanAplikasi(ev) {
+  ev.preventDefault();
+  if (!cekAksesSuperadminUi_()) return;
+  const btn = document.getElementById('btnSimpanCatatanSa');
+  setLoading(btn, true, 'Menyimpan...');
+  const res = await panggilApiGas('simpanCatatanAplikasi', {
+    catatan: document.getElementById('sa_catatan').value.trim()
+  });
+  setLoading(btn, false);
+  if (!res.success) return tampilError(res.message);
+  document.getElementById('sa_catatan').value = '';
+  tampilSukses(res.message);
+  muatLogAplikasi();
+}
+
+// --- 2. ROLE & AKSES PENGGUNA ---
+function resetFormUserAkses() {
+  document.getElementById('sa_user_id').value = '';
+  document.getElementById('sa_user_username').value = '';
+  document.getElementById('sa_user_username').readOnly = false;
+  document.getElementById('sa_user_nama').value = '';
+  document.getElementById('sa_user_role').value = 'Owner';
+  document.getElementById('sa_user_status').value = 'Aktif';
+  document.getElementById('sa_user_wa').value = '';
+  document.getElementById('sa_user_pass').value = '';
+  document.getElementById('sa_user_akses').value = 'semua';
+  document.getElementById('judulFormUserSa').innerHTML = '<i class="fas fa-user-plus me-1"></i> Tambah Pengguna Aplikasi';
+}
+async function muatUserAkses() {
+  if (!cekAksesSuperadminUi_()) return;
+  const tbody = document.getElementById('tbodyUserAkses');
+  if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Memuat pengguna...</td></tr>';
+  const res = await panggilApiGas('getDaftarUserAkses');
+  if (!res.success) {
+    if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger py-4">' + esc_(res.message) + '</td></tr>';
+    return;
+  }
+  superUsers_ = res.data || [];
+  if (!tbody) return;
+  tbody.innerHTML = superUsers_.length ? superUsers_.map(u => {
+    const superRow = u.hak_akses === 'Superadmin';
+    const badge = u.status === 'Aktif' ? 'success' : 'secondary';
+    return '<tr><td class="small fw-bold">' + esc_(u.username) + '</td>' +
+      '<td class="small">' + esc_(u.nama) + '</td>' +
+      '<td class="small">' + esc_(u.hak_akses) + '</td>' +
+      '<td class="small"><span class="badge bg-' + badge + '">' + esc_(u.status) + '</span></td>' +
+      '<td class="small text-muted">' + esc_(u.akses_menu) + '</td>' +
+      '<td class="small text-muted">' + esc_(u.updated_at) + '</td>' +
+      '<td class="small">' + (superRow
+        ? '<span class="text-muted fst-italic">Dilindungi</span>'
+        : '<button type="button" class="btn btn-sm btn-outline-primary me-1" onclick="editUserAkses(\'' + esc_(u.user_id) + '\')"><i class="fas fa-edit"></i></button>' +
+          '<button type="button" class="btn btn-sm btn-outline-danger" onclick="hapusUserAkses(\'' + esc_(u.user_id) + '\')"><i class="fas fa-trash"></i></button>') +
+      '</td></tr>';
+  }).join('') : '<tr><td colspan="7" class="text-center text-muted py-4">Belum ada pengguna.</td></tr>';
+}
+function editUserAkses(id) {
+  const u = superUsers_.find(x => x.user_id === id);
+  if (!u) return;
+  document.getElementById('sa_user_id').value = u.user_id;
+  document.getElementById('sa_user_username').value = u.username;
+  document.getElementById('sa_user_username').readOnly = true;
+  document.getElementById('sa_user_nama').value = u.nama || '';
+  document.getElementById('sa_user_role').value = (u.hak_akses === 'Owner' || u.hak_akses === 'Admin') ? u.hak_akses : 'Admin';
+  document.getElementById('sa_user_status').value = u.status === 'Nonaktif' ? 'Nonaktif' : 'Aktif';
+  document.getElementById('sa_user_wa').value = u.no_wa || '';
+  document.getElementById('sa_user_pass').value = '';
+  document.getElementById('sa_user_akses').value = u.akses_menu || 'semua';
+  document.getElementById('judulFormUserSa').innerHTML = '<i class="fas fa-user-edit me-1"></i> Ubah Pengguna: ' + esc_(u.username);
+  document.getElementById('sa_user_nama').focus();
+}
+async function submitUserAkses(ev) {
+  ev.preventDefault();
+  if (!cekAksesSuperadminUi_()) return;
+  const btn = document.getElementById('btnSimpanUserSa');
+  setLoading(btn, true, 'Menyimpan...');
+  const res = await panggilApiGas('simpanUserAkses', {
+    user_id: document.getElementById('sa_user_id').value.trim(),
+    username: document.getElementById('sa_user_username').value.trim(),
+    nama: document.getElementById('sa_user_nama').value.trim(),
+    hak_akses: document.getElementById('sa_user_role').value,
+    status: document.getElementById('sa_user_status').value,
+    no_wa: document.getElementById('sa_user_wa').value.trim(),
+    password: document.getElementById('sa_user_pass').value,
+    akses_menu: document.getElementById('sa_user_akses').value.trim()
+  });
+  setLoading(btn, false);
+  if (!res.success) return tampilError(res.message);
+  tampilSukses(res.message);
+  resetFormUserAkses();
+  muatUserAkses();
+}
+async function hapusUserAkses(id) {
+  if (!cekAksesSuperadminUi_()) return;
+  const u = superUsers_.find(x => x.user_id === id);
+  const c = await Swal.fire({
+    icon: 'warning', title: 'Hapus pengguna ' + (u ? u.username : id) + '?',
+    showCancelButton: true, confirmButtonText: 'Ya, hapus', confirmButtonColor: '#dc3545'
+  });
+  if (!c.isConfirmed) return;
+  const res = await panggilApiGas('hapusUserAkses', { user_id: id });
+  if (!res.success) return tampilError(res.message);
+  tampilSukses(res.message);
+  muatUserAkses();
+}
+
+// --- 3. SEWA APLIKASI ---
+async function muatSewaAplikasi() {
+  if (!cekAksesSuperadminUi_()) return;
+  const res = await panggilApiGas('getPengaturanSewa');
+  if (!res.success) return tampilError(res.message);
+  const d = res.data || {};
+  document.getElementById('sewa_status').value = d.sewa_app_status || 'Aktif';
+  document.getElementById('sewa_paket').value = d.sewa_app_paket || '';
+  document.getElementById('sewa_nominal').value = d.sewa_app_nominal || '';
+  document.getElementById('sewa_wa').value = d.sewa_app_wa_penyewa || '';
+  document.getElementById('sewa_nama').value = d.sewa_app_nama_penyewa || '';
+  document.getElementById('sewa_tgl_mulai').value = d.sewa_app_tgl_mulai || '';
+  document.getElementById('sewa_tgl_akhir').value = d.sewa_app_tgl_akhir || '';
+  document.getElementById('sewa_catatan').value = d.sewa_app_catatan || '';
+  const badge = document.getElementById('statusSewaSa');
+  if (badge) {
+    badge.className = 'alert small py-2 ' + (d.sewa_app_status === 'Aktif' ? 'alert-success' :
+      (d.sewa_app_status === 'Trial' ? 'alert-info' : 'alert-warning'));
+    badge.innerHTML = '<i class="fas fa-circle-info me-1"></i> Status sewa saat ini: <b>' + esc_(d.sewa_app_status || 'Aktif') +
+      '</b>' + (d.sewa_app_nama_penyewa ? ' · Penyewa: ' + esc_(d.sewa_app_nama_penyewa) : '') +
+      (d.sewa_app_tgl_akhir ? ' · Berakhir: ' + esc_(d.sewa_app_tgl_akhir) : '');
+  }
+}
+async function submitSewaAplikasi(ev) {
+  ev.preventDefault();
+  if (!cekAksesSuperadminUi_()) return;
+  const btn = document.getElementById('btnSimpanSewaSa');
+  setLoading(btn, true, 'Menyimpan...');
+  const res = await panggilApiGas('simpanPengaturanSewa', {
+    sewa_app_status: document.getElementById('sewa_status').value,
+    sewa_app_paket: document.getElementById('sewa_paket').value.trim(),
+    sewa_app_nominal: document.getElementById('sewa_nominal').value.trim(),
+    sewa_app_wa_penyewa: document.getElementById('sewa_wa').value.trim(),
+    sewa_app_nama_penyewa: document.getElementById('sewa_nama').value.trim(),
+    sewa_app_tgl_mulai: document.getElementById('sewa_tgl_mulai').value,
+    sewa_app_tgl_akhir: document.getElementById('sewa_tgl_akhir').value,
+    sewa_app_catatan: document.getElementById('sewa_catatan').value.trim()
+  });
+  setLoading(btn, false);
+  if (!res.success) return tampilError(res.message);
+  tampilSukses(res.message);
+  muatSewaAplikasi();
+}
 
 
 // ====================================================================
@@ -2225,12 +2484,29 @@ document.addEventListener('DOMContentLoaded', async function () {
     const s = sessionStorage.getItem('sikos_lapak_auth');
     if (s) lapakSession = JSON.parse(s);
   } catch (e) {}
+  if (tokenAdmin) {
+    const sesi = await panggilApiGas('getSesiAdmin');
+    if (sesi.success && sesi.data) {
+      adminRole = sesi.data.role || 'Owner';
+      sessionStorage.setItem('sikos_admin_role', adminRole);
+    } else {
+      tokenAdmin = '';
+      adminRole = '';
+      sessionStorage.removeItem('sikos_admin_auth');
+      sessionStorage.removeItem('sikos_admin_role');
+    }
+    sinkronkanMenuSuperadmin_();
+  }
   const h = bacaHalaman_();
   if (h.view === 'admin' && tokenAdmin) {
     bukaDashboardAdmin();
     if (h.adminTab) setTimeout(function () {
-      aktifkanTab_(h.adminTab);
-      if (h.adminTab === '#admin-wa' && tokenAdmin) mulaiAutoRefreshWa();
+      const tab = (h.adminTab === '#admin-superadmin' && adminRole !== 'Superadmin') ? '#admin-kamar' : h.adminTab;
+      aktifkanTab_(tab);
+      if (tab === '#admin-wa' && tokenAdmin) mulaiAutoRefreshWa();
+      if (tab === '#admin-superadmin' && adminRole === 'Superadmin' && h.superTab) {
+        setTimeout(function () { aktifkanTab_(h.superTab); }, 150);
+      }
     }, 120);
   } else if (h.view === 'lapak' && lapakSession) {
     tampilPanelLapak();
