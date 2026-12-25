@@ -101,11 +101,8 @@
         </div>
       </div>
       <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
-        <button class="btn btn-danger btn-lg fw-bold shadow px-4" onclick="bukaModalPanic('keamanan')">
-          <i class="fas fa-shield-halved me-2"></i>PANIK KEAMANAN
-        </button>
-        <button class="btn btn-warning btn-lg fw-bold shadow px-4 text-dark" onclick="bukaModalPanic('kebakaran')">
-          <i class="fas fa-fire me-2"></i>PANIK KEBAKARAN
+        <button class="btn btn-danger btn-lg fw-bold shadow px-4" onclick="bukaModalPanic('Keamanan')">
+          <i class="fas fa-bell me-2"></i>SOS / PANIK DARURAT
         </button>
         <button class="btn btn-outline-light btn-lg fw-bold px-3" onclick="bukaModalKontakDarurat()">
           <i class="fas fa-phone-volume me-2"></i>Kontak Darurat
@@ -256,19 +253,15 @@
       <div class="card shadow-sm border-0 rounded-3"><div class="card-body p-4">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
           <div>
-            <h5 class="fw-bold text-primary m-0"><i class="fas fa-phone-volume me-2"></i>Kontak Penangani Keluhan & Darurat</h5>
-            <small class="text-muted">Keluhan otomatis diteruskan ke kategori terkait; tombol panik menyiar ke seluruh kontak aktif bertanda Panik.</small>
+            <h5 class="fw-bold text-primary m-0"><i class="fas fa-phone-volume me-2"></i>Kontak Darurat &amp; Penangani Keluhan</h5>
+            <small class="text-muted">Kategori disatukan dengan <b>Kategori Keluhan</b> di form Sampaikan Keluhan + kategori SOS (Keamanan, Kebakaran, Medis/Bantuan). Isi nomor WhatsApp pada masing-masing kategori; keluhan &amp; SOS otomatis diteruskan ke nomor yang sesuai.</small>
           </div>
           <button class="btn btn-outline-primary btn-sm fw-bold" onclick="muatKontakAdmin()"><i class="fas fa-sync-alt me-1"></i> Refresh</button>
         </div>
         <form class="row g-2 p-3 bg-light rounded-3 mb-4" onsubmit="submitKontak(event)">
           <input type="hidden" id="knt_id">
           <div class="col-md-3"><label class="form-label small fw-bold">Kategori</label>
-            <input class="form-control" id="knt_kategori" list="kntKategoriList" placeholder="Penjaga Kost" required>
-            <datalist id="kntKategoriList">
-              <option value="Penjaga Kost"></option><option value="Pengelola Internet"></option><option value="CCTV / Keamanan"></option>
-              <option value="Listrik &amp; Air"></option><option value="Polsek"></option><option value="Damkar"></option><option value="Umum"></option>
-            </datalist>
+            <select class="form-select" id="knt_kategori" required></select>
           </div>
           <div class="col-md-3"><label class="form-label small fw-bold">Nama / Instansi</label><input type="text" class="form-control" id="knt_nama" required></div>
           <div class="col-md-2"><label class="form-label small fw-bold">No. WhatsApp</label><input type="tel" class="form-control" id="knt_wa" placeholder="08xxxxxxxxxx" required></div>
@@ -329,18 +322,12 @@
         <h5 class="fw-bold text-dark mb-3"><i class="fab fa-whatsapp text-success me-2"></i>WhatsApp Gateway (GOWA)</h5>
         <div id="boxStatusWa" class="alert alert-secondary small">Memuat status gateway...</div>
         <div class="d-flex gap-2 flex-wrap mb-3">
-          <button class="btn btn-outline-success btn-sm fw-bold" onclick="muatStatusWa()"><i class="fas fa-sync-alt me-1"></i> Cek Status</button>
-          <button class="btn btn-outline-primary btn-sm fw-bold" onclick="muatQrWa()"><i class="fas fa-qrcode me-1"></i> Lihat QR / Sambungkan WA</button>
+          <button class="btn btn-outline-primary btn-sm fw-bold" onclick="muatQrWa()"><i class="fas fa-qrcode me-1"></i> Tampilkan QR</button>
+          <button class="btn btn-outline-success btn-sm fw-bold" onclick="muatStatusWa()"><i class="fas fa-sync-alt me-1"></i> Refresh</button>
           <button class="btn btn-outline-warning btn-sm fw-bold" onclick="tesKirimWa()"><i class="fas fa-paper-plane me-1"></i> Tes Kirim Pesan</button>
         </div>
         <div id="boxQrWa" class="d-none text-center mb-3"></div>
-        <hr>
-        <form onsubmit="submitKredensialWa(event)">
-          <small class="text-muted d-block mb-2">Kredensial gateway disimpan di Script Properties, tidak pernah dikirim balik ke halaman ini.</small>
-          <div class="mb-2"><label class="form-label small fw-bold">URL Gateway</label><input type="text" class="form-control" id="wa_url" placeholder="https://..."></div>
-          <div class="mb-3"><label class="form-label small fw-bold">Username : Password Gateway</label><input type="password" class="form-control" id="wa_kred" placeholder="Isi hanya jika ingin mengganti"></div>
-          <button type="submit" class="btn btn-dark btn-sm fw-bold"><i class="fas fa-key me-1"></i> Simpan Kredensial</button>
-        </form>
+        <small class="text-muted d-block">Status gateway &amp; QR diperbarui otomatis saat tab ini aktif. Scan QR dengan WhatsApp di HP untuk menyambungkan device aplikasi ini.</small>
       </div></div>
     </div>
   </div>
@@ -436,21 +423,36 @@
 <!-- ==================================================================== -->
 <div class="modal fade" id="modalPanic" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered"><div class="modal-content rounded-4 border-0 shadow">
-    <div class="modal-header bg-danger text-white"><h5 class="modal-title fw-bold" id="judulPanic"><i class="fas fa-triangle-exclamation me-2"></i>PANIK KEAMANAN</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+    <div class="modal-header bg-danger text-white"><h5 class="modal-title fw-bold" id="judulPanic"><i class="fas fa-bell me-2"></i>Sinyal Darurat (SOS)</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
     <form onsubmit="submitPanic(event)">
       <div class="modal-body p-4">
+        <label class="form-label small fw-bold text-muted mb-2">KATEGORI KEDARURATAN</label>
+        <div class="d-flex flex-column gap-1 mb-3">
+          <label class="d-flex align-items-center justify-content-between px-3 py-2 rounded-2 border bg-light m-0" style="cursor:pointer;font-size:.85rem;">
+            <span class="fw-bold text-dark"><i class="fas fa-shield-alt text-primary me-2"></i>Keamanan</span>
+            <input type="radio" name="panic_kategori" value="Keamanan" class="form-check-input m-0" checked>
+          </label>
+          <label class="d-flex align-items-center justify-content-between px-3 py-2 rounded-2 border bg-light m-0" style="cursor:pointer;font-size:.85rem;">
+            <span class="fw-bold text-dark"><i class="fas fa-fire-extinguisher text-danger me-2"></i>Kebakaran</span>
+            <input type="radio" name="panic_kategori" value="Kebakaran" class="form-check-input m-0">
+          </label>
+          <label class="d-flex align-items-center justify-content-between px-3 py-2 rounded-2 border bg-light m-0" style="cursor:pointer;font-size:.85rem;">
+            <span class="fw-bold text-dark"><i class="fas fa-exclamation-circle text-secondary me-2"></i>Lainnya (Medis/Bantuan)</span>
+            <input type="radio" name="panic_kategori" value="Lainnya (Medis/Bantuan)" class="form-check-input m-0">
+          </label>
+        </div>
         <div class="alert alert-danger small mb-3" id="peringatanPanic"></div>
-        <input type="hidden" id="panic_jenis" value="keamanan">
         <div class="row g-2 mb-3">
           <div class="col-6"><label class="form-label small fw-bold">No. Kamar</label><input type="text" class="form-control" id="panic_kamar" placeholder="Contoh: A01"></div>
           <div class="col-6"><label class="form-label small fw-bold">Nama Pelapor</label><input type="text" class="form-control" id="panic_nama" placeholder="Nama Anda"></div>
         </div>
         <div class="mb-3"><label class="form-label small fw-bold">No. WhatsApp (untuk dihubungi petugas)</label><input type="tel" class="form-control" id="panic_wa" placeholder="08xxxxxxxxxx"></div>
-        <div class="mb-3"><label class="form-label small fw-bold">Keterangan Singkat</label><input type="text" class="form-control" id="panic_catatan" placeholder="Contoh: Ada orang asing di koridor / Asap dari kamar 12"></div>
+        <div class="mb-2"><label class="form-label small fw-bold">Keterangan Singkat</label><input type="text" class="form-control" id="panic_catatan" placeholder="Contoh: Ada orang asing di koridor / Asap dari kamar 12"></div>
+        <small class="text-muted">Titik lokasi GPS dari HP akan dilampirkan otomatis bila izin lokasi diaktifkan.</small>
       </div>
       <div class="modal-footer border-0 pt-0">
         <button type="button" class="btn btn-light fw-bold" data-bs-dismiss="modal">Batal</button>
-        <button type="submit" class="btn btn-danger fw-bold px-4" id="btnKirimPanic"><i class="fas fa-paper-plane me-1"></i> KIRIM PERINGATAN</button>
+        <button type="submit" class="btn btn-danger fw-bold px-4" id="btnKirimPanic"><i class="fas fa-paper-plane me-1"></i> KIRIM SOS</button>
       </div>
     </form>
   </div></div>
@@ -871,6 +873,8 @@ document.addEventListener('shown.bs.tab', function (ev) {
   const target = ev.target && ev.target.getAttribute('data-bs-target');
   const view = (ev.target && ev.target.closest('#tabsAdmin')) ? 'admin' : 'lapak';
   if (target) simpanHalaman_(view, target);
+  if (target === '#admin-wa') mulaiAutoRefreshWa();
+  else hentikanAutoRefreshWa();
 });
 function bukaTampilanPenghuni() {
   document.getElementById('section-penghuni').classList.remove('d-none');
@@ -906,6 +910,7 @@ function mintaAksesPemilik() {
 }
 function kunciAksesPemilik() {
   tokenAdmin = '';
+  hentikanAutoRefreshWa();
   sessionStorage.removeItem('sikos_admin_auth');
   bukaTampilanPenghuni();
   document.getElementById('nav-sub-title').textContent = '| Layanan Anak Kos';
@@ -1296,28 +1301,47 @@ async function submitUbahAkunPemilik(ev) {
   document.getElementById('akun_pass_saat_ini').value = '';
   tampilSukses(res.message, 'Akun Pemilik Diperbarui');
 }
+let waAutoTimer_ = null, waQrTimer_ = null;
+function hentikanAutoRefreshWa() {
+  if (waAutoTimer_) { clearInterval(waAutoTimer_); waAutoTimer_ = null; }
+  if (waQrTimer_) { clearInterval(waQrTimer_); waQrTimer_ = null; }
+}
+function mulaiAutoRefreshWa() {
+  hentikanAutoRefreshWa();
+  muatStatusWa();
+  muatQrWa();
+  waAutoTimer_ = setInterval(function () {
+    const tab = document.getElementById('admin-wa');
+    if (!tab || !tab.classList.contains('active') || document.hidden) return;
+    muatStatusWa();
+  }, 20000);
+  waQrTimer_ = setInterval(function () {
+    const box = document.getElementById('boxQrWa');
+    if (!box || box.classList.contains('d-none') || document.hidden) return;
+    const tab = document.getElementById('admin-wa');
+    if (!tab || !tab.classList.contains('active')) return;
+    muatQrWa(true);
+  }, 25000);
+}
 async function muatStatusWa() {
   const [diag, server] = await Promise.all([panggilApiGas('diagnosaWaGateway'), panggilApiGas('getWaServerSaya', {})]);
   const box = document.getElementById('boxStatusWa');
-  const kred = await panggilApiGas('getPengaturanKos');
-  if (kred.success && kred.wa) document.getElementById('wa_url').value = kred.wa.url || '';
   box.className = 'alert small ' + (diag.status === 'TERJANGKAU' ? 'alert-success' : 'alert-warning');
   box.innerHTML = '<div><b>Status Gateway:</b> ' + esc_(diag.status) + (diag.httpCode ? ' (HTTP ' + diag.httpCode + ')' : '') + '</div>' +
-    '<div><b>URL:</b> ' + esc_(diag.url || '-') + '</div>' +
     '<div><b>Device aplikasi:</b> ' + esc_((server && server.device) || '-') + ' — ' + (server && server.connected ? '<span class="text-success fw-bold">TERHUBUNG</span>' : '<span class="text-danger fw-bold">BELUM TERHUBUNG</span>') + '</div>' +
     (diag.pesan ? '<div class="mt-1">' + esc_(diag.pesan) + '</div>' : '') +
     (server && server.message ? '<div class="mt-1">' + esc_(server.message) + '</div>' : '');
 }
-async function muatQrWa() {
+async function muatQrWa(otomatis) {
   const box = document.getElementById('boxQrWa');
   box.classList.remove('d-none');
-  box.innerHTML = '<div class="spinner-border text-success"></div><div class="small mt-2">Memuat QR...</div>';
+  if (!otomatis) box.innerHTML = '<div class="spinner-border text-success"></div><div class="small mt-2">Memuat QR...</div>';
   const res = await panggilApiGas('getGowaQrCode');
   if (!res.success) { box.innerHTML = '<div class="alert alert-danger small">' + esc_(res.message) + '</div>'; return; }
   if (res.connected) box.innerHTML = '<div class="alert alert-success small">WhatsApp sudah terhubung pada device <b>' + esc_(res.device) + '</b>.</div>';
   else box.innerHTML = '<p class="small text-muted mb-2">Scan QR berikut dengan WhatsApp di HP (device: ' + esc_(res.device) + ')</p>' +
     '<img src="' + esc_(res.qrBase64) + '" alt="QR WhatsApp" class="img-fluid rounded border" style="max-width:260px;">' +
-    '<div class="small text-muted mt-2">QR berlaku sekitar ' + (res.duration || 30) + ' detik. Klik <b>Lihat QR</b> ulang bila kedaluwarsa.</div>';
+    '<div class="small text-muted mt-2">QR diperbarui otomatis setiap ±25 detik. Klik <b>Tampilkan QR</b> untuk muat ulang sekarang.</div>';
 }
 async function tesKirimWa() {
   const { value: form } = await Swal.fire({
@@ -1332,17 +1356,8 @@ async function tesKirimWa() {
   if (!res.success) return tampilError(res.message);
   tampilSukses('Pesan tes berhasil dikirim via GOWA Gateway.');
 }
-async function submitKredensialWa(ev) {
-  ev.preventDefault();
-  const res = await panggilApiGas('simpanKredensialWaGateway', {
-    url: document.getElementById('wa_url').value.trim(),
-    kredensial: document.getElementById('wa_kred').value.trim()
-  });
-  if (!res.success) return tampilError(res.message);
-  document.getElementById('wa_kred').value = '';
-  tampilSukses(res.message);
-  muatStatusWa();
-}
+// Kredensial gateway dikelola sepenuhnya di Script Properties Apps Script,
+// tidak pernah ditampilkan atau dikirim balik ke halaman ini.
 
 
 // ====================================================================
@@ -1939,17 +1954,20 @@ async function submitProfilLapak(ev) {
 // ====================================================================
 // PANIC BUTTON & KONTAK DARURAT (ANAK KOS)
 // ====================================================================
+function pilihPanicKategori_(jenis) {
+  const target = ['Keamanan', 'Kebakaran', 'Lainnya (Medis/Bantuan)'].indexOf(jenis) >= 0
+    ? jenis : 'Keamanan';
+  const radios = document.querySelectorAll('input[name="panic_kategori"]');
+  for (let i = 0; i < radios.length; i++) radios[i].checked = (radios[i].value === target);
+  return target;
+}
 function bukaModalPanic(jenis) {
-  const kb = jenis === 'kebakaran';
-  document.getElementById('panic_jenis').value = jenis;
-  document.getElementById('judulPanic').innerHTML = kb
-    ? '<i class="fas fa-fire me-2"></i>PANIK KEBAKARAN'
-    : '<i class="fas fa-shield-halved me-2"></i>PANIK KEAMANAN';
-  document.getElementById('peringatanPanic').innerHTML = kb
-    ? 'Peringatan kebakaran akan <b>disiarkan otomatis via WhatsApp</b> ke Damkar, penjaga kost, Polsek & kontak darurat aktif. Gunakan hanya saat benar-benar darurat.'
-    : 'Peringatan keamanan akan <b>disiarkan otomatis via WhatsApp</b> ke Polsek, CCTV, penjaga kost & kontak darurat aktif. Gunakan hanya saat benar-benar darurat.';
-  const btn = document.getElementById('btnKirimPanic');
-  btn.className = 'btn fw-bold px-4 ' + (kb ? 'btn-warning text-dark' : 'btn-danger');
+  const kat = pilihPanicKategori_(jenis || 'Keamanan');
+  document.getElementById('peringatanPanic').innerHTML = kat === 'Kebakaran'
+    ? 'SOS kebakaran akan <b>disiarkan via WhatsApp</b> ke Damkar, penjaga kost, Polsek & seluruh kontak darurat aktif. Gunakan hanya saat benar-benar darurat.'
+    : kat === 'Keamanan'
+      ? 'SOS keamanan akan <b>disiarkan via WhatsApp</b> ke Polsek, CCTV, penjaga kost & seluruh kontak darurat aktif. Gunakan hanya saat benar-benar darurat.'
+      : 'SOS medis/bantuan akan <b>disiarkan via WhatsApp</b> ke penjaga kost, pemilik & seluruh kontak darurat aktif. Gunakan hanya saat benar-benar darurat.';
   if (infoPenghuniAktif) {
     document.getElementById('panic_kamar').value = infoPenghuniAktif.penghuni.no_kamar || '';
     document.getElementById('panic_nama').value = infoPenghuniAktif.penghuni.nama_lengkap || '';
@@ -1957,22 +1975,38 @@ function bukaModalPanic(jenis) {
   }
   modal_('modalPanic').show();
 }
+function ambilLokasiPanic_() {
+  return new Promise(function (resolve) {
+    if (!navigator.geolocation) return resolve('');
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        resolve('https://maps.google.com/?q=' + pos.coords.latitude + ',' + pos.coords.longitude);
+      },
+      function () { resolve(''); },
+      { enableHighAccuracy: true, timeout: 4000, maximumAge: 0 }
+    );
+  });
+}
 async function submitPanic(ev) {
   ev.preventDefault();
   const btn = document.getElementById('btnKirimPanic');
-  setLoading(btn, true, 'Mengirim...');
+  const cek = document.querySelector('input[name="panic_kategori"]:checked');
+  const jenis = cek ? cek.value : 'Keamanan';
+  setLoading(btn, true, 'Mendeteksi lokasi & mengirim...');
+  const linkMaps = await ambilLokasiPanic_();
   const res = await panggilApiGas('kirimPanicAlert', {
-    jenis: document.getElementById('panic_jenis').value,
+    jenis: jenis,
     no_kamar: document.getElementById('panic_kamar').value.trim(),
     nama_penghuni: document.getElementById('panic_nama').value.trim(),
     no_wa: document.getElementById('panic_wa').value.trim(),
-    catatan: document.getElementById('panic_catatan').value.trim()
+    catatan: document.getElementById('panic_catatan').value.trim(),
+    linkMaps: linkMaps
   });
   setLoading(btn, false);
   if (!res.success) return tampilError(res.message);
   modal_('modalPanic').hide();
   document.getElementById('panic_catatan').value = '';
-  tampilSukses(res.message, 'Peringatan Terkirim');
+  tampilSukses(res.message, 'Sinyal SOS Terkirim');
 }
 function bukaModalKontakDarurat() {
   const box = document.getElementById('daftarKontakPublik');
@@ -1996,6 +2030,31 @@ function bukaModalKontakDarurat() {
 // BIAYA OPERASIONAL KOS (PEMILIK)
 // ====================================================================
 let globalOperasional = [], globalKontak = [];
+const FALLBACK_KATEGORI_KELUHAN_ = ['Air / Kamar Mandi', 'Listrik', 'WiFi / Internet',
+  'AC / Ventilasi', 'Perabot Kamar', 'Keamanan / Kebersihan', 'Lainnya'];
+const FALLBACK_KATEGORI_DARURAT_ = ['Keamanan', 'Kebakaran', 'Lainnya (Medis/Bantuan)'];
+function isiPilihanKategori_(id, daftar, emptyLabel, pilih) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const semua = ['<option value="">' + esc_(emptyLabel) + '</option>']
+    .concat((daftar || []).map(k => '<option value="' + esc_(k) + '">' + esc_(k) + '</option>'));
+  el.innerHTML = semua.join('');
+  if (pilih) el.value = pilih;
+}
+function samakanKategoriKeluhanDanKontak_(res) {
+  const kk = (res && res.kategoriKeluhan && res.kategoriKeluhan.length) ? res.kategoriKeluhan : FALLBACK_KATEGORI_KELUHAN_;
+  const kd = (res && res.kategoriDarurat && res.kategoriDarurat.length) ? res.kategoriDarurat : FALLBACK_KATEGORI_DARURAT_;
+  const semua = kk.concat(kd);
+  (res && res.data || []).forEach(function (k) {
+    if (k.kategori && semua.indexOf(k.kategori) < 0) semua.push(k.kategori);
+  });
+  const pilihKel = document.getElementById('kel_kategori');
+  const valKel = pilihKel ? pilihKel.value : '';
+  isiPilihanKategori_('kel_kategori', kk, '-- Pilih Kategori Keluhan --', valKel && kk.indexOf(valKel) >= 0 ? valKel : kk[0]);
+  const pilihKnt = document.getElementById('knt_kategori');
+  const valKnt = pilihKnt ? pilihKnt.value : '';
+  isiPilihanKategori_('knt_kategori', semua, '-- Pilih Kategori --', valKnt && semua.indexOf(valKnt) >= 0 ? valKnt : '');
+}
 function resetFormOperasional() {
   ['ops_id', 'ops_kategori', 'ops_deskripsi', 'ops_nominal', 'ops_petugas', 'ops_catatan'].forEach(function (id) {
     document.getElementById(id).value = '';
@@ -2074,7 +2133,8 @@ async function hapusOperasionalUI(id) {
 // KONTAK PENANGANI & DARURAT (PEMILIK)
 // ====================================================================
 function resetFormKontak() {
-  ['knt_id', 'knt_kategori', 'knt_nama', 'knt_wa', 'knt_ket'].forEach(function (id) { document.getElementById(id).value = ''; });
+  ['knt_id', 'knt_nama', 'knt_wa', 'knt_ket'].forEach(function (id) { document.getElementById(id).value = ''; });
+  document.getElementById('knt_kategori').value = '';
   document.getElementById('knt_aktif').checked = true;
   document.getElementById('knt_keluhan').checked = true;
   document.getElementById('knt_panic').checked = false;
@@ -2084,6 +2144,7 @@ async function muatKontakAdmin() {
   const res = await panggilApiGas('getDaftarKontak');
   if (!res.success) return tampilError(res.message);
   globalKontak = res.data || [];
+  samakanKategoriKeluhanDanKontak_(res);
   const ya = v => String(v || '').toLowerCase() === 'ya' || String(v || '').toLowerCase() === 'aktif';
   document.getElementById('tbodyKontak').innerHTML = globalKontak.length
     ? globalKontak.map(k =>
@@ -2146,12 +2207,18 @@ async function hapusKontakUI(id) {
 document.addEventListener('DOMContentLoaded', async function () {
   const tf = document.getElementById('tahunFooter');
   if (tf) tf.textContent = String(new Date().getFullYear());
-  const [kamar, seting] = await Promise.all([panggilApiGas('getDaftarKamar'), panggilApiGas('getPengaturanKos')]);
+  const [kamar, seting, kontak] = await Promise.all([
+    panggilApiGas('getDaftarKamar'), panggilApiGas('getPengaturanKos'), panggilApiGas('getDaftarKontak')
+  ]);
   if (seting.success && seting.data) {
     globalSeting = seting.data;
     document.getElementById('hero_nama_kos').textContent = globalSeting['nama_kos'] || 'Kost';
   }
   if (kamar.success) globalKamar = kamar.data || [];
+  if (kontak.success) {
+    globalKontak = kontak.data || [];
+    samakanKategoriKeluhanDanKontak_(kontak);
+  }
   document.getElementById('btnSwitchToAdmin').classList.toggle('d-none', !!tokenAdmin);
   document.getElementById('btnSwitchToPenghuni').classList.toggle('d-none', !tokenAdmin);
   try {
@@ -2161,7 +2228,10 @@ document.addEventListener('DOMContentLoaded', async function () {
   const h = bacaHalaman_();
   if (h.view === 'admin' && tokenAdmin) {
     bukaDashboardAdmin();
-    if (h.adminTab) setTimeout(function () { aktifkanTab_(h.adminTab); }, 120);
+    if (h.adminTab) setTimeout(function () {
+      aktifkanTab_(h.adminTab);
+      if (h.adminTab === '#admin-wa' && tokenAdmin) mulaiAutoRefreshWa();
+    }, 120);
   } else if (h.view === 'lapak' && lapakSession) {
     tampilPanelLapak();
     if (h.lapakTab) setTimeout(function () { aktifkanTab_(h.lapakTab); }, 120);
